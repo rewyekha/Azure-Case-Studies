@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure Master Case Studies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <!-- Syntax highlighting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css" id="hljs-theme">
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/powershell.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/xml.min.js"></script>
+  <style>
+    /* ─── RESET & BASE ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gitea-green:       #4CAA3B;
+      --gitea-green-hover: #5BBF48;
+      --gitea-green-dim:   #3a7d2d;
+      --bg-base:           #0d1117;
+      --bg-surface:        #161b22;
+      --bg-card:           #1c2333;
+      --bg-card-hover:     #212b3a;
+      --border:            #30363d;
+      --border-light:      #21262d;
+      --text-primary:      #e6edf3;
+      --text-secondary:    #8b949e;
+      --text-muted:        #6e7681;
+      --accent-blue:       #58a6ff;
+      --accent-orange:     #e3b341;
+      --accent-purple:     #a371f7;
+      --accent-cyan:       #39d3f2;
+      --accent-red:        #f47067;
+      --tag-bg:            #1f2937;
+      --radius:            8px;
+      --radius-lg:         12px;
+      --shadow:            0 4px 20px rgba(0,0,0,.4);
+      --shadow-card:       0 2px 8px rgba(0,0,0,.3);
+    }
+    [data-theme="light"] {
+      --bg-base:           #f6f8fa;
+      --bg-surface:        #ffffff;
+      --bg-card:           #ffffff;
+      --bg-card-hover:     #f0f4f8;
+      --border:            #d0d7de;
+      --border-light:      #eaecef;
+      --text-primary:      #1f2328;
+      --text-secondary:    #656d76;
+      --text-muted:        #9198a1;
+      --tag-bg:            #eaeef2;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ─── SCROLLBAR ──────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gitea-green); }
+
+    /* ─── NAVBAR ─────────────────────────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .navbar-inner {
+      max-width: 1320px; margin: 0 auto;
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .navbar-brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text-primary);
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--gitea-green), var(--gitea-green-hover));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: #fff;
+      letter-spacing: -1px; font-family: 'Fira Code', monospace;
+      flex-shrink: 0;
+    }
+    .brand-text { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+    .navbar-stats {
+      display: flex; align-items: center; gap: 20px;
+    }
+    .stat-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-secondary);
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+    }
+    .stat-pill strong { color: var(--text-primary); }
+    .theme-btn {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-secondary); border-radius: var(--radius);
+      padding: 7px 12px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all .2s; line-height: 1; font-family: inherit;
+      display: flex; align-items: center; gap: 6px; letter-spacing: .02em;
+    }
+    .theme-btn:hover { border-color: var(--gitea-green); color: var(--gitea-green); }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 24px 40px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(76,170,59,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(76,170,59,.1);
+      border: 1px solid rgba(76,170,59,.28);
+      color: var(--gitea-green);
+      padding: 5px 14px; border-radius: var(--radius);
+      font-size: 11px; font-weight: 700; letter-spacing: .7px;
+      text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero-badge svg { opacity: .85; }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800; line-height: 1.15;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, var(--text-primary) 40%, var(--gitea-green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-name {
+      display: block; font-size: .52em;
+      font-weight: 500; letter-spacing: 0;
+      color: var(--text-secondary); -webkit-text-fill-color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .hero-desc {
+      margin-top: 14px; color: var(--text-secondary);
+      font-size: 16px; max-width: 640px; margin-inline: auto;
+    }
+    .hero-meta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 24px; margin-top: 28px; flex-wrap: wrap;
+    }
+    .meta-chip {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; color: var(--text-secondary);
+      padding: 5px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+    }
+    .meta-chip svg { color: var(--gitea-green); flex-shrink: 0; }
+
+    /* ─── CERT BADGES ROW ────────────────────────────────────────── */
+    .cert-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap; margin-top: 32px;
+    }
+    .cert-badge {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 18px; border-radius: var(--radius);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      transition: all .2s; letter-spacing: .02em;
+    }
+    .cert-badge .cert-code {
+      font-family: 'Fira Code', monospace;
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      padding: 1px 6px; border-radius: 3px;
+      background: rgba(255,255,255,.08);
+    }
+    .cert-badge:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .cert-az900 { background: rgba(88,166,255,.08); border-color: rgba(88,166,255,.28); color: var(--accent-blue); }
+    .cert-az104 { background: rgba(76,170,59,.08); border-color: rgba(76,170,59,.28); color: var(--gitea-green); }
+    .cert-az305 { background: rgba(163,113,247,.08); border-color: rgba(163,113,247,.28); color: var(--accent-purple); }
+    .cert-az400 { background: rgba(227,179,65,.08); border-color: rgba(227,179,65,.28); color: var(--accent-orange); }
+    .cert-devops { background: rgba(57,211,242,.08); border-color: rgba(57,211,242,.28); color: var(--accent-cyan); }
+
+    /* ─── MAIN LAYOUT ────────────────────────────────────────────── */
+    .container { max-width: 1320px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ─── TAB NAV ────────────────────────────────────────────────── */
+    .tab-nav {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 36px; padding-bottom: 0;
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+      border-radius: var(--radius);
+      transition: all .18s; font-family: inherit;
+      letter-spacing: .01em; line-height: 1;
+    }
+    .tab-btn svg { flex-shrink: 0; opacity: .7; transition: opacity .18s; }
+    .tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--gitea-green);
+      background: var(--bg-card-hover);
+    }
+    .tab-btn:hover svg { opacity: 1; }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--gitea-green);
+      border-color: var(--gitea-green-dim);
+      box-shadow: 0 2px 10px rgba(76,170,59,.35);
+    }
+    .tab-btn.active svg { opacity: 1; }
+    .tab-btn .tab-count {
+      font-size: 10px; padding: 1px 6px; border-radius: 4px;
+      font-weight: 700; font-family: 'Fira Code', monospace; letter-spacing: 0;
+    }
+    .tab-btn.active .tab-count { background: rgba(255,255,255,.22); color: #fff; }
+    .tab-btn:not(.active) .tab-count { background: var(--tag-bg); color: var(--text-muted); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ─── SECTION HEADER ─────────────────────────────────────────── */
+    .section-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 28px;
+    }
+    .section-title { font-size: 20px; font-weight: 700; }
+    .section-desc { color: var(--text-secondary); font-size: 14px; margin-top: 4px; max-width: 560px; }
+    .section-badge {
+      font-size: 11px; padding: 3px 10px; border-radius: 12px;
+      font-weight: 600; white-space: nowrap; align-self: flex-start;
+    }
+
+    /* ─── CARD GRID ──────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .lab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: all .2s;
+      position: relative; overflow: hidden;
+    }
+    .lab-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--card-accent, var(--gitea-green));
+      opacity: 0; transition: opacity .2s;
+    }
+    .lab-card:hover { background: var(--bg-card-hover); border-color: var(--card-accent, var(--gitea-green)); box-shadow: var(--shadow-card); transform: translateY(-1px); }
+    .lab-card:hover::before { opacity: 1; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-number {
+      font-size: 11px; font-family: 'Fira Code', monospace;
+      color: var(--text-muted); font-weight: 500;
+      background: var(--tag-bg); padding: 2px 8px; border-radius: 4px; flex-shrink: 0;
+    }
+    .card-module { font-size: 10px; color: var(--text-muted); text-align: right; flex-shrink: 0; }
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.4; }
+    .card-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      background: var(--tag-bg); color: var(--text-muted); font-weight: 500;
+    }
+    .tag-highlight {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .open-arrow {
+      margin-left: auto; font-size: 14px; color: var(--text-muted);
+      opacity: 0; transition: opacity .2s, transform .2s;
+    }
+    .lab-card:hover .open-arrow { opacity: 1; transform: translateX(2px); }
+
+    /* ─── SUBLEVEL GROUPS (mslearn) ──────────────────────────────── */
+    .level-section { margin-bottom: 40px; }
+    .level-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    }
+    .level-icon {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .level-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+    .level-count { font-size: 12px; color: var(--text-muted); }
+
+    /* ─── SEARCH BAR ─────────────────────────────────────────────── */
+    .search-bar {
+      margin-bottom: 28px; position: relative;
+    }
+    .search-bar input {
+      width: 100%; padding: 10px 16px 10px 40px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-primary);
+      font-size: 14px; font-family: inherit;
+      transition: border-color .2s;
+      outline: none;
+    }
+    .search-bar input:focus { border-color: var(--gitea-green); }
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+      display: flex; align-items: center;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    .footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text-muted); font-size: 13px;
+    }
+    .footer a { color: var(--gitea-green); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .footer-row { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .navbar-stats { display: none; }
+      .card-grid { grid-template-columns: 1fr; }
+      .tab-btn { padding: 8px 12px; font-size: 13px; }
+    }
+
+    /* ─── UTILITY ────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .no-results {
+      text-align: center; padding: 56px 24px; color: var(--text-muted);
+      font-size: 15px; grid-column: 1 / -1;
+    }
+    .no-results .no-results-icon { display: block; font-size: 36px; margin-bottom: 12px; line-height: 1; }
+
+    /* ─── LAB VIEWER MODAL ───────────────────────────────────────── */
+    .viewer-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.6);
+      backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .22s;
+    }
+    .viewer-overlay.open { opacity: 1; pointer-events: all; }
+    .viewer-panel {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(860px, 100vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .25s cubic-bezier(.4,0,.2,1);
+      z-index: 501;
+    }
+    .viewer-overlay.open .viewer-panel { transform: translateX(0); }
+    .viewer-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+    .viewer-back {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 14px; border-radius: var(--radius);
+      cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: all .18s; font-family: inherit; flex-shrink: 0;
+    }
+    .viewer-back:hover { border-color: var(--gitea-green); color: var(--gitea-green); }
+    .viewer-breadcrumb {
+      font-size: 12px; color: var(--text-muted); font-family: 'Fira Code', monospace;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
+    }
+    .viewer-breadcrumb span { color: var(--text-secondary); }
+    .viewer-ext-link {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 12px; border-radius: var(--radius);
+      cursor: pointer; font-size: 12px; font-weight: 500;
+      text-decoration: none; transition: all .18s; flex-shrink: 0;
+    }
+    .viewer-ext-link:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .viewer-body {
+      flex: 1; overflow-y: auto;
+      padding: 36px 48px;
+      scroll-behavior: smooth;
+    }
+    .viewer-body::-webkit-scrollbar { width: 5px; }
+    .viewer-body::-webkit-scrollbar-track { background: transparent; }
+    .viewer-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .viewer-loading {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; height: 200px; color: var(--text-muted); font-size: 14px;
+    }
+    .viewer-loading .spin {
+      width: 20px; height: 20px; border: 2px solid var(--border);
+      border-top-color: var(--gitea-green); border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* ─── RENDERED MARKDOWN ──────────────────────────────────────── */
+    .md-body { font-size: 15px; line-height: 1.75; color: var(--text-primary); }
+    .md-body h1 { font-size: 28px; font-weight: 800; margin: 0 0 20px; letter-spacing: -.5px;
+      padding-bottom: 12px; border-bottom: 2px solid var(--border); }
+    .md-body h2 { font-size: 20px; font-weight: 700; margin: 36px 0 12px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border-light); }
+    .md-body h3 { font-size: 16px; font-weight: 700; margin: 24px 0 8px; color: var(--gitea-green); }
+    .md-body h4 { font-size: 14px; font-weight: 700; margin: 16px 0 6px; text-transform: uppercase;
+      letter-spacing: .5px; color: var(--text-secondary); }
+    .md-body p { margin: 0 0 14px; }
+    .md-body ul, .md-body ol { padding-left: 24px; margin: 0 0 14px; }
+    .md-body li { margin-bottom: 5px; }
+    .md-body li > p { margin: 0; }
+    .md-body a { color: var(--accent-blue); text-decoration: none; }
+    .md-body a:hover { text-decoration: underline; }
+    .md-body code {
+      font-family: 'Fira Code', monospace; font-size: 13px;
+      background: var(--bg-card); border: 1px solid var(--border-light);
+      padding: 1px 6px; border-radius: 4px; color: var(--accent-cyan);
+    }
+    .md-body pre {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow-x: auto;
+      margin: 0 0 18px; position: relative;
+    }
+    .md-body pre code {
+      background: none; border: none; padding: 18px 20px;
+      display: block; font-size: 13px; color: var(--text-primary);
+    }
+    .md-body blockquote {
+      border-left: 3px solid var(--gitea-green);
+      background: rgba(76,170,59,.06);
+      margin: 0 0 14px; padding: 12px 16px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--text-secondary);
+    }
+    .md-body blockquote p { margin: 0; }
+    .md-body table {
+      width: 100%; border-collapse: collapse; margin: 0 0 18px;
+      font-size: 14px;
+    }
+    .md-body table th {
+      background: var(--bg-card); padding: 8px 14px;
+      text-align: left; font-weight: 700; font-size: 12px;
+      text-transform: uppercase; letter-spacing: .4px;
+      border: 1px solid var(--border); color: var(--text-secondary);
+    }
+    .md-body table td {
+      padding: 8px 14px; border: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+    .md-body table tr:nth-child(even) td { background: var(--bg-card); }
+    .md-body img { max-width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    .md-body strong { font-weight: 700; color: var(--text-primary); }
+    /* note/warning callouts */
+    .md-body .note   { background: rgba(88,166,255,.08); border-left: 3px solid var(--accent-blue);
+      padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; margin: 0 0 14px; }
+    .md-body .warn   { background: rgba(227,179,65,.08); border-left: 3px solid var(--accent-orange);
+      padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; margin: 0 0 14px; }
+    /* light theme overrides for hljs */
+    [data-theme="light"] #hljs-theme { display: none; }
+    @media (max-width: 700px) {
+      .viewer-panel { width: 100vw; }
+      .viewer-body { padding: 20px 20px; }
+      .viewer-breadcrumb { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ──────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="#">
+      <div class="brand-icon">RK</div>
+      <div>
+        <div class="brand-text">Azure Master Studies</div>
+        <div class="brand-sub">by Reyas Khan</div>
+      </div>
+    </a>
+    <div class="navbar-stats">
+      <div class="stat-pill"><strong>5</strong> Courses</div>
+      <div class="stat-pill"><strong>76</strong> Labs</div>
+      <div class="stat-pill"><strong>4</strong> Certifications</div>
+      <button class="theme-btn" id="themeToggle" title="Toggle theme">
+        <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    Microsoft Azure · Learning Portal
+  </div>
+  <h1>
+    <span class="hero-name">Reyas Khan</span>
+    Azure Master Case Studies
+  </h1>
+  <p class="hero-desc">
+    A complete hands-on portal aggregating every lab, exercise, and
+    case study from five official Microsoft Azure learning paths — all
+    in one place.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      5 Repositories
+    </div>
+    <div class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      76 Labs &amp; Exercises
+    </div>
+    <div class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      AZ-900 · AZ-104 · AZ-305 · AZ-400
+    </div>
+  </div>
+  <div class="cert-row">
+    <div class="cert-badge cert-az900" onclick="switchTab('az900')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+      <span class="cert-code">AZ-900</span> Azure Fundamentals
+    </div>
+    <div class="cert-badge cert-az104" onclick="switchTab('az104')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="cert-code">AZ-104</span> Azure Administrator
+    </div>
+    <div class="cert-badge cert-az305" onclick="switchTab('az305')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span class="cert-code">AZ-305</span> Infrastructure Design
+    </div>
+    <div class="cert-badge cert-az400" onclick="switchTab('az400')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+      <span class="cert-code">AZ-400</span> DevOps Solutions
+    </div>
+    <div class="cert-badge cert-devops" onclick="switchTab('devops')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span class="cert-code">mslearn</span> DevOps Mastery
+    </div>
+  </div>
+</section>
+
+<!-- ─── MAIN ──────────────────────────────────────────────────────── -->
+<div class="container">
+
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    <input type="text" id="globalSearch" placeholder="Search labs across all courses…" oninput="filterCards()" />
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-nav" role="tablist">
+    <button class="tab-btn active" role="tab" onclick="switchTab('az900')" id="tab-az900">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+      AZ-900 <span class="tab-count">5</span>
+    </button>
+    <button class="tab-btn" role="tab" onclick="switchTab('az104')" id="tab-az104">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      AZ-104 <span class="tab-count">14</span>
+    </button>
+    <button class="tab-btn" role="tab" onclick="switchTab('az305')" id="tab-az305">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      AZ-305 <span class="tab-count">13</span>
+    </button>
+    <button class="tab-btn" role="tab" onclick="switchTab('az400')" id="tab-az400">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+      AZ-400 <span class="tab-count">16</span>
+    </button>
+    <button class="tab-btn" role="tab" onclick="switchTab('devops')" id="tab-devops">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      mslearn DevOps <span class="tab-count">28</span>
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- AZ-900 ───────────────────────────────────────────────────── -->
+  <div class="tab-pane active" id="pane-az900">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">AZ-900 · Microsoft Azure Fundamentals</h2>
+        <p class="section-desc">Core cloud concepts, Azure services, pricing, SLA, and governance exercises for the foundational certification.</p>
+      </div>
+      <span class="section-badge" style="background:rgba(88,166,255,.12);color:var(--accent-blue);border:1px solid rgba(88,166,255,.25);">Foundational</span>
+    </div>
+    <div class="card-grid" id="grid-az900">
+
+      <a class="lab-card" style="--card-accent:var(--accent-blue)"
+         href="AZ-900-Microsoft-Azure-Fundamentals/Instructions/Labs/02-exercise-create-azure-resource.md" target="_blank">
+        <div class="card-top">
+          <span class="card-number">Lab 02</span>
+        </div>
+        <div class="card-title">Create an Azure Resource</div>
+        <div class="card-footer">
+          <span class="tag">Portal</span><span class="tag">Resources</span>
+          <span class="open-arrow">→</span>
+        </div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-blue)"
+         href="AZ-900-Microsoft-Azure-Fundamentals/Instructions/Labs/03-exercise-create-azure-virtual-machine.md" target="_blank">
+        <div class="card-top"><span class="card-number">Lab 03</span></div>
+        <div class="card-title">Create an Azure Virtual Machine</div>
+        <div class="card-footer">
+          <span class="tag">VMs</span><span class="tag">Compute</span>
+          <span class="open-arrow">→</span>
+        </div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-blue)"
+         href="AZ-900-Microsoft-Azure-Fundamentals/Instructions/Labs/05-exercise-create-storage-blob.md" target="_blank">
+        <div class="card-top"><span class="card-number">Lab 05</span></div>
+        <div class="card-title">Create a Storage Blob</div>
+        <div class="card-footer">
+          <span class="tag">Storage</span><span class="tag">Blob</span>
+          <span class="open-arrow">→</span>
+        </div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-blue)"
+         href="AZ-900-Microsoft-Azure-Fundamentals/Instructions/Labs/06-exercise-estimate-workload-costs-use-pricing-calculator.md" target="_blank">
+        <div class="card-top"><span class="card-number">Lab 06</span></div>
+        <div class="card-title">Estimate Workload Costs with Pricing Calculator</div>
+        <div class="card-footer">
+          <span class="tag">Cost</span><span class="tag">Pricing</span>
+          <span class="open-arrow">→</span>
+        </div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-blue)"
+         href="AZ-900-Microsoft-Azure-Fundamentals/Instructions/Labs/08-exercise-configure-resource-lock.md" target="_blank">
+        <div class="card-top"><span class="card-number">Lab 08</span></div>
+        <div class="card-title">Configure a Resource Lock</div>
+        <div class="card-footer">
+          <span class="tag">Governance</span><span class="tag">Locks</span>
+          <span class="open-arrow">→</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- AZ-104 ───────────────────────────────────────────────────── -->
+  <div class="tab-pane" id="pane-az104">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">AZ-104 · Microsoft Azure Administrator</h2>
+        <p class="section-desc">Hands-on labs covering identity, networking, storage, virtual machines, monitoring, and more for the administrator exam.</p>
+      </div>
+      <span class="section-badge" style="background:rgba(76,170,59,.12);color:var(--gitea-green);border:1px solid rgba(76,170,59,.25);">Associate</span>
+    </div>
+    <div class="card-grid" id="grid-az104">
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_01-Manage_Entra_ID_Identities.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 01</span></div>
+        <div class="card-title">Manage Entra ID Identities</div>
+        <div class="card-footer"><span class="tag">Identity</span><span class="tag">Entra ID</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_02a_Manage_Subscriptions_and_RBAC_Entra.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 02a</span></div>
+        <div class="card-title">Manage Subscriptions and RBAC</div>
+        <div class="card-footer"><span class="tag">RBAC</span><span class="tag">Subscriptions</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_02b-Manage_Governance_via_Azure_Policy.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 02b</span></div>
+        <div class="card-title">Manage Governance via Azure Policy</div>
+        <div class="card-footer"><span class="tag">Policy</span><span class="tag">Governance</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_03b-Manage_Azure_Resources_by_Using_ARM_Templates.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 03b</span></div>
+        <div class="card-title">Manage Azure Resources with ARM Templates</div>
+        <div class="card-footer"><span class="tag">ARM</span><span class="tag">IaC</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_04-Implement_Virtual_Networking.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 04</span></div>
+        <div class="card-title">Implement Virtual Networking</div>
+        <div class="card-footer"><span class="tag">VNet</span><span class="tag">Networking</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_05-Implement_Intersite_Connectivity.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 05</span></div>
+        <div class="card-title">Implement Intersite Connectivity</div>
+        <div class="card-footer"><span class="tag">VPN</span><span class="tag">Peering</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_06-Implement_Network_Traffic_Management.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 06</span></div>
+        <div class="card-title">Implement Network Traffic Management</div>
+        <div class="card-footer"><span class="tag">Load Balancer</span><span class="tag">Routing</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_07-Manage_Azure_Storage.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 07</span></div>
+        <div class="card-title">Manage Azure Storage</div>
+        <div class="card-footer"><span class="tag">Storage</span><span class="tag">Blob</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_08-Manage_Virtual_Machines.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 08</span></div>
+        <div class="card-title">Manage Virtual Machines</div>
+        <div class="card-footer"><span class="tag">VM</span><span class="tag">VMSS</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_09a-Implement_Web_Apps.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 09a</span></div>
+        <div class="card-title">Implement Web Apps</div>
+        <div class="card-footer"><span class="tag">App Service</span><span class="tag">PaaS</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_09b-Implement_Azure_Container_Instances.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 09b</span></div>
+        <div class="card-title">Implement Azure Container Instances</div>
+        <div class="card-footer"><span class="tag">ACI</span><span class="tag">Containers</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_09c-Implement-Azure-Container-Apps.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 09c</span></div>
+        <div class="card-title">Implement Azure Container Apps</div>
+        <div class="card-footer"><span class="tag">ACA</span><span class="tag">Containers</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_10-Implement_Data_Protection.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 10</span></div>
+        <div class="card-title">Implement Data Protection</div>
+        <div class="card-footer"><span class="tag">Backup</span><span class="tag">Recovery</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--gitea-green)"
+         href="AZ-104-MicrosoftAzureAdministrator/Instructions/Labs/LAB_11-Implement_Monitoring.md" target="_blank">
+        <div class="card-top"><span class="card-number">LAB 11</span></div>
+        <div class="card-title">Implement Monitoring</div>
+        <div class="card-footer"><span class="tag">Monitor</span><span class="tag">Alerts</span><span class="open-arrow">→</span></div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- AZ-305 ───────────────────────────────────────────────────── -->
+  <div class="tab-pane" id="pane-az305">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">AZ-305 · Designing Microsoft Azure Infrastructure Solutions</h2>
+        <p class="section-desc">Architecture case studies covering governance, compute, storage, integration, access, networking, BCDR, and migration design scenarios.</p>
+      </div>
+      <span class="section-badge" style="background:rgba(163,113,247,.12);color:var(--accent-purple);border:1px solid rgba(163,113,247,.25);">Expert</span>
+    </div>
+    <div class="card-grid" id="grid-az305">
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/01-Governance.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 01</span></div>
+        <div class="card-title">Governance Design</div>
+        <div class="card-footer"><span class="tag">Policy</span><span class="tag">RBAC</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/02-Compute.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 02</span></div>
+        <div class="card-title">Compute Infrastructure Design</div>
+        <div class="card-footer"><span class="tag">VMs</span><span class="tag">AKS</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/03-Nonrelationalstorage.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 03</span></div>
+        <div class="card-title">Non-Relational Storage Design</div>
+        <div class="card-footer"><span class="tag">Cosmos DB</span><span class="tag">Storage</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/04-Relationalstorage.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 04</span></div>
+        <div class="card-title">Relational Storage Design</div>
+        <div class="card-footer"><span class="tag">SQL</span><span class="tag">Database</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/05-Dataintegration.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 05</span></div>
+        <div class="card-title">Data Integration Design</div>
+        <div class="card-footer"><span class="tag">ADF</span><span class="tag">Synapse</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/06-Apparchitecture.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 06</span></div>
+        <div class="card-title">Application Architecture Design</div>
+        <div class="card-footer"><span class="tag">Microservices</span><span class="tag">API</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/07-Access.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 07</span></div>
+        <div class="card-title">Access Design</div>
+        <div class="card-footer"><span class="tag">Zero Trust</span><span class="tag">Entra ID</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/08-Logging.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 08</span></div>
+        <div class="card-title">Logging &amp; Monitoring Design</div>
+        <div class="card-footer"><span class="tag">Monitor</span><span class="tag">Log Analytics</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/09-Networkingoption1.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 09-A</span></div>
+        <div class="card-title">Networking Design — Option 1</div>
+        <div class="card-footer"><span class="tag">VNet</span><span class="tag">Hub-Spoke</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/09-Networkingoption2.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 09-B</span></div>
+        <div class="card-title">Networking Design — Option 2</div>
+        <div class="card-footer"><span class="tag">VNet</span><span class="tag">Firewall</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/10-BCDR.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 10</span></div>
+        <div class="card-title">Business Continuity &amp; Disaster Recovery</div>
+        <div class="card-footer"><span class="tag">BCDR</span><span class="tag">Site Recovery</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/11-Migration.md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 11</span></div>
+        <div class="card-title">Migration Design</div>
+        <div class="card-footer"><span class="tag">Migrate</span><span class="tag">Lift &amp; Shift</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-purple)"
+         href="AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/Instructions/CaseStudy/12-AI Workloads (optional).md" target="_blank">
+        <div class="card-top"><span class="card-number">Case 12</span><span class="card-module">Optional</span></div>
+        <div class="card-title">AI Workloads Design</div>
+        <div class="card-footer"><span class="tag">AI</span><span class="tag">ML</span><span class="tag-highlight" style="background:rgba(163,113,247,.15);color:var(--accent-purple);">Optional</span><span class="open-arrow">→</span></div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- AZ-400 ───────────────────────────────────────────────────── -->
+  <div class="tab-pane" id="pane-az400">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">AZ-400 · Designing and Implementing Microsoft DevOps Solutions</h2>
+        <p class="section-desc">Practical labs covering Azure Boards, Pipelines, GitHub Actions, Key Vault, Bicep, Artifacts, testing and monitoring.</p>
+      </div>
+      <span class="section-badge" style="background:rgba(227,179,65,.12);color:var(--accent-orange);border:1px solid rgba(227,179,65,.25);">Expert</span>
+    </div>
+    <div class="card-grid" id="grid-az400">
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M00_Validate_lab_environment.md" target="_blank">
+        <div class="card-top"><span class="card-number">M00</span></div>
+        <div class="card-title">Validate Lab Environment</div>
+        <div class="card-footer"><span class="tag">Setup</span><span class="tag">Prerequisites</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M01_L01_Agile_Plan_and_Portfolio_Management_with_Azure_Boards.md" target="_blank">
+        <div class="card-top"><span class="card-number">M01 L01</span></div>
+        <div class="card-title">Agile Plan &amp; Portfolio Management with Azure Boards</div>
+        <div class="card-footer"><span class="tag">Agile</span><span class="tag">Boards</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M01_L02_Version_Control_with_Git_in_Azure_Repos.md" target="_blank">
+        <div class="card-top"><span class="card-number">M01 L02</span></div>
+        <div class="card-title">Version Control with Git in Azure Repos</div>
+        <div class="card-footer"><span class="tag">Git</span><span class="tag">Repos</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M02_L03_Configure_Agent_Pools_and_Understand_Pipeline_Styles.md" target="_blank">
+        <div class="card-top"><span class="card-number">M02 L03</span></div>
+        <div class="card-title">Configure Agent Pools &amp; Pipeline Styles</div>
+        <div class="card-footer"><span class="tag">Agents</span><span class="tag">Pipelines</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M02_L04_Enable_Continuous_Integration_with_Azure_Pipelines.md" target="_blank">
+        <div class="card-top"><span class="card-number">M02 L04</span></div>
+        <div class="card-title">Enable Continuous Integration with Azure Pipelines</div>
+        <div class="card-footer"><span class="tag">CI</span><span class="tag">Pipelines</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M02_L05_Implement_GitHub_Actions_for_CI_CD.md" target="_blank">
+        <div class="card-top"><span class="card-number">M02 L05</span></div>
+        <div class="card-title">Implement GitHub Actions for CI/CD</div>
+        <div class="card-footer"><span class="tag">GitHub Actions</span><span class="tag">CI/CD</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M02_L06_Deploy_Docker_containers_to_Azure_App_Service_web_apps.md" target="_blank">
+        <div class="card-top"><span class="card-number">M02 L06</span></div>
+        <div class="card-title">Deploy Docker Containers to Azure App Service</div>
+        <div class="card-footer"><span class="tag">Docker</span><span class="tag">App Service</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M03_L07_Configure_Pipelines_as_Code_with_YAML.md" target="_blank">
+        <div class="card-top"><span class="card-number">M03 L07</span></div>
+        <div class="card-title">Configure Pipelines as Code with YAML</div>
+        <div class="card-footer"><span class="tag">YAML</span><span class="tag">IaC</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M03_L08_Control_Deployments_using_Release_Gates.md" target="_blank">
+        <div class="card-top"><span class="card-number">M03 L08</span></div>
+        <div class="card-title">Control Deployments using Release Gates</div>
+        <div class="card-footer"><span class="tag">Gates</span><span class="tag">Release</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M03_L09_Set_Up_and_Run_Functional_Tests.md" target="_blank">
+        <div class="card-top"><span class="card-number">M03 L09</span></div>
+        <div class="card-title">Set Up and Run Functional Tests</div>
+        <div class="card-footer"><span class="tag">Testing</span><span class="tag">Selenium</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M04_L10_Integrate_Azure_Key_Vault_with_Azure_DevOps.md" target="_blank">
+        <div class="card-top"><span class="card-number">M04 L10</span></div>
+        <div class="card-title">Integrate Azure Key Vault with Azure DevOps</div>
+        <div class="card-footer"><span class="tag">Key Vault</span><span class="tag">Secrets</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M04_L11_Enable_Dynamic_Configuration_and_Feature_Flags.md" target="_blank">
+        <div class="card-top"><span class="card-number">M04 L11</span></div>
+        <div class="card-title">Enable Dynamic Configuration &amp; Feature Flags</div>
+        <div class="card-footer"><span class="tag">App Config</span><span class="tag">Feature Flags</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M05_L12_Deployments_using_Azure_Bicep_templates.md" target="_blank">
+        <div class="card-top"><span class="card-number">M05 L12</span></div>
+        <div class="card-title">Deployments with Azure Bicep Templates</div>
+        <div class="card-footer"><span class="tag">Bicep</span><span class="tag">IaC</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M07_L13_Package_Management_with_Azure_Artifacts.md" target="_blank">
+        <div class="card-top"><span class="card-number">M07 L13</span></div>
+        <div class="card-title">Package Management with Azure Artifacts</div>
+        <div class="card-footer"><span class="tag">Artifacts</span><span class="tag">NuGet</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M08_L14_Monitor_Application_Performance_with_Azure_Load_Testing.md" target="_blank">
+        <div class="card-top"><span class="card-number">M08 L14</span></div>
+        <div class="card-title">Monitor Application Performance with Azure Load Testing</div>
+        <div class="card-footer"><span class="tag">Load Testing</span><span class="tag">Monitor</span><span class="open-arrow">→</span></div>
+      </a>
+
+      <a class="lab-card" style="--card-accent:var(--accent-orange)"
+         href="AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/Instructions/Labs/AZ400_M08_L15_Share_Team_Knowledge_using_Azure_Project_Wikis.md" target="_blank">
+        <div class="card-top"><span class="card-number">M08 L15</span></div>
+        <div class="card-title">Share Team Knowledge with Azure Project Wikis</div>
+        <div class="card-footer"><span class="tag">Wiki</span><span class="tag">Documentation</span><span class="open-arrow">→</span></div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- mslearn DevOps ───────────────────────────────────────────── -->
+  <div class="tab-pane" id="pane-devops">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">mslearn · DevOps Mastery</h2>
+        <p class="section-desc">Curated Microsoft Learn DevOps labs organized by difficulty — Basic, Intermediate, Advanced, and Agentic AI-powered exercises.</p>
+      </div>
+      <span class="section-badge" style="background:rgba(57,211,242,.12);color:var(--accent-cyan);border:1px solid rgba(57,211,242,.25);">Multi-Level</span>
+    </div>
+
+    <!-- BASIC -->
+    <div class="level-section">
+      <div class="level-header">
+        <div class="level-icon" style="background:var(--gitea-green)"></div>
+        <span class="level-title" style="color:var(--gitea-green)">Basic</span>
+        <span class="level-count">6 labs</span>
+      </div>
+      <div class="card-grid" id="grid-devops-basic">
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/01-agile-planning-management-using-github.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·01</span></div>
+          <div class="card-title">Agile Planning &amp; Management using GitHub</div>
+          <div class="card-footer"><span class="tag">GitHub</span><span class="tag">Agile</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/02-implement-manage-repositories-using-github.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·02</span></div>
+          <div class="card-title">Implement &amp; Manage Repositories with GitHub</div>
+          <div class="card-footer"><span class="tag">Git</span><span class="tag">GitHub</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/03-implement-real-time-monitoring-azure-monitor.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·03</span></div>
+          <div class="card-title">Real-Time Monitoring with Azure Monitor</div>
+          <div class="card-footer"><span class="tag">Monitor</span><span class="tag">Alerting</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/04-agile-planning-portfolio-management-azure-boards.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·04</span></div>
+          <div class="card-title">Agile Portfolio Management with Azure Boards</div>
+          <div class="card-footer"><span class="tag">Boards</span><span class="tag">Sprints</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/05-share-team-knowledge-azure-project-wiki.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·05</span></div>
+          <div class="card-title">Share Team Knowledge with Azure Project Wiki</div>
+          <div class="card-footer"><span class="tag">Wiki</span><span class="tag">Docs</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--gitea-green)"
+           href="mslearn-devops/Instructions/basic/06-version-control-git-azure-repos.md" target="_blank">
+          <div class="card-top"><span class="card-number">B·06</span></div>
+          <div class="card-title">Version Control with Git in Azure Repos</div>
+          <div class="card-footer"><span class="tag">Git</span><span class="tag">Repos</span><span class="open-arrow">→</span></div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- INTERMEDIATE -->
+    <div class="level-section">
+      <div class="level-header">
+        <div class="level-icon" style="background:var(--accent-blue)"></div>
+        <span class="level-title" style="color:var(--accent-blue)">Intermediate</span>
+        <span class="level-count">9 labs</span>
+      </div>
+      <div class="card-grid" id="grid-devops-intermediate">
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/01-implement-ci-cd-with-github-actions-and-iac-with-bicep.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·01</span></div>
+          <div class="card-title">Implement CI/CD with GitHub Actions &amp; Bicep IaC</div>
+          <div class="card-footer"><span class="tag">GitHub Actions</span><span class="tag">Bicep</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/02-implement-microsoft-dev-box.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·02</span></div>
+          <div class="card-title">Implement Microsoft Dev Box</div>
+          <div class="card-footer"><span class="tag">Dev Box</span><span class="tag">Cloud Dev</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/03-customize-microsoft-dev-box.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·03</span></div>
+          <div class="card-title">Customize Microsoft Dev Box</div>
+          <div class="card-footer"><span class="tag">Dev Box</span><span class="tag">Config</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/04-configure-agent-pools-pipeline-styles.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·04</span></div>
+          <div class="card-title">Configure Agent Pools &amp; Pipeline Styles</div>
+          <div class="card-footer"><span class="tag">Agents</span><span class="tag">Pipelines</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/05-enable-continuous-integration-azure-pipelines.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·05</span></div>
+          <div class="card-title">Enable Continuous Integration in Azure Pipelines</div>
+          <div class="card-footer"><span class="tag">CI</span><span class="tag">Pipelines</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/06-implement-github-actions-ci-cd.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·06</span></div>
+          <div class="card-title">Implement GitHub Actions for CI/CD</div>
+          <div class="card-footer"><span class="tag">GitHub Actions</span><span class="tag">CD</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/07-deploy-docker-containers-azure-app-service.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·07</span></div>
+          <div class="card-title">Deploy Docker Containers to Azure App Service</div>
+          <div class="card-footer"><span class="tag">Docker</span><span class="tag">App Service</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/08-set-up-run-functional-tests.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·08</span></div>
+          <div class="card-title">Set Up and Run Functional Tests</div>
+          <div class="card-footer"><span class="tag">Testing</span><span class="tag">Quality</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-blue)"
+           href="mslearn-devops/Instructions/intermediate/09-package-management-azure-artifacts.md" target="_blank">
+          <div class="card-top"><span class="card-number">I·09</span></div>
+          <div class="card-title">Package Management with Azure Artifacts</div>
+          <div class="card-footer"><span class="tag">Artifacts</span><span class="tag">Feed</span><span class="open-arrow">→</span></div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- ADVANCED -->
+    <div class="level-section">
+      <div class="level-header">
+        <div class="level-icon" style="background:var(--accent-orange)"></div>
+        <span class="level-title" style="color:var(--accent-orange)">Advanced</span>
+        <span class="level-count">8 labs</span>
+      </div>
+      <div class="card-grid" id="grid-devops-advanced">
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/01-enhance-workload-traffic-manager-test-azure-chaos-studio.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·01</span></div>
+          <div class="card-title">Enhance Workload: Traffic Manager &amp; Chaos Studio</div>
+          <div class="card-footer"><span class="tag">Traffic Manager</span><span class="tag">Chaos</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/02-implement-self-service-infrastructure-bicep.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·02</span></div>
+          <div class="card-title">Self-Service Infrastructure with Bicep</div>
+          <div class="card-footer"><span class="tag">Bicep</span><span class="tag">Self-Service</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/03-configure-pipelines-code-yaml.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·03</span></div>
+          <div class="card-title">Configure Pipelines as Code with YAML</div>
+          <div class="card-footer"><span class="tag">YAML</span><span class="tag">Pipelines</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/04-control-deployments-release-gates.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·04</span></div>
+          <div class="card-title">Control Deployments with Release Gates</div>
+          <div class="card-footer"><span class="tag">Gates</span><span class="tag">Environments</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/05-integrate-azure-key-vault-azure-devops.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·05</span></div>
+          <div class="card-title">Integrate Azure Key Vault with Azure DevOps</div>
+          <div class="card-footer"><span class="tag">Key Vault</span><span class="tag">Secrets</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/06-enable-dynamic-configuration-feature-flags.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·06</span></div>
+          <div class="card-title">Enable Dynamic Configuration &amp; Feature Flags</div>
+          <div class="card-footer"><span class="tag">App Config</span><span class="tag">Flags</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/07-deployments-azure-bicep-templates.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·07</span></div>
+          <div class="card-title">Deployments with Azure Bicep Templates</div>
+          <div class="card-footer"><span class="tag">Bicep</span><span class="tag">Deploy</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-orange)"
+           href="mslearn-devops/Instructions/advanced/08-monitor-application-performance-azure-load-testing.md" target="_blank">
+          <div class="card-top"><span class="card-number">A·08</span></div>
+          <div class="card-title">Monitor App Performance with Azure Load Testing</div>
+          <div class="card-footer"><span class="tag">Load Testing</span><span class="tag">Perf</span><span class="open-arrow">→</span></div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- AGENTIC -->
+    <div class="level-section">
+      <div class="level-header">
+        <div class="level-icon" style="background:var(--accent-purple)"></div>
+        <span class="level-title" style="color:var(--accent-purple)">Agentic AI</span>
+        <span class="level-count">2 labs</span>
+      </div>
+      <div class="card-grid" id="grid-devops-agentic">
+
+        <a class="lab-card" style="--card-accent:var(--accent-purple)"
+           href="mslearn-devops/Instructions/agentic/01-ai-assisted-azure-boards.md" target="_blank">
+          <div class="card-top"><span class="card-number">AG·01</span><span class="card-module" style="color:var(--accent-purple);font-weight:700;font-size:10px">AI</span></div>
+          <div class="card-title">AI-Assisted Azure Boards</div>
+          <div class="card-footer"><span class="tag">AI</span><span class="tag">Boards</span><span class="tag-highlight" style="background:rgba(163,113,247,.15);color:var(--accent-purple);">Agentic</span><span class="open-arrow">→</span></div>
+        </a>
+
+        <a class="lab-card" style="--card-accent:var(--accent-purple)"
+           href="mslearn-devops/Instructions/agentic/02-manage-ado-using-mcp-server.md" target="_blank">
+          <div class="card-top"><span class="card-number">AG·02</span><span class="card-module" style="color:var(--accent-purple);font-weight:700;font-size:10px">MCP</span></div>
+          <div class="card-title">Manage Azure DevOps using MCP Server</div>
+          <div class="card-footer"><span class="tag">MCP</span><span class="tag">AI Agents</span><span class="tag-highlight" style="background:rgba(163,113,247,.15);color:var(--accent-purple);">Agentic</span><span class="open-arrow">→</span></div>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+  <!-- end tab panes -->
+
+</div><!-- /container -->
+
+<!-- ─── LAB VIEWER ─────────────────────────────────────────────────── -->
+<div class="viewer-overlay" id="viewerOverlay" onclick="closeViewerOnBg(event)">
+  <div class="viewer-panel" id="viewerPanel">
+    <div class="viewer-header">
+      <button class="viewer-back" onclick="closeViewer()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div class="viewer-breadcrumb" id="viewerBreadcrumb"></div>
+      <a class="viewer-ext-link" id="viewerExtLink" href="#" target="_blank">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Raw file
+      </a>
+    </div>
+    <div class="viewer-body" id="viewerBody">
+      <div class="viewer-loading"><div class="spin"></div> Loading lab…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div>Built by <strong>Reyas Khan</strong> · Azure Master Case Studies Portal</div>
+  <div class="footer-row">
+    <a href="https://github.com/MicrosoftLearning/AZ-900-Microsoft-Azure-Fundamentals" target="_blank">AZ-900 Repo</a>
+    <a href="https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator" target="_blank">AZ-104 Repo</a>
+    <a href="https://github.com/MicrosoftLearning/AZ-305-DesigningMicrosoftAzureInfrastructureSolutions" target="_blank">AZ-305 Repo</a>
+    <a href="https://github.com/MicrosoftLearning/AZ400-DesigningandImplementingMicrosoftDevOpsSolutions" target="_blank">AZ-400 Repo</a>
+    <a href="https://github.com/MicrosoftLearning/mslearn-devops" target="_blank">mslearn-devops Repo</a>
+  </div>
+  <div style="margin-top:8px;color:var(--text-muted);font-size:11px;">Content sourced from Microsoft Learning repositories · March 2026</div>
+</footer>
+
+<!-- ─── SCRIPT ────────────────────────────────────────────────────── -->
+<script>
+  /* TAB SWITCHING */
+  function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('pane-' + id).classList.add('active');
+    document.getElementById('globalSearch').value = '';
+    showAll();
+  }
+
+  /* SEARCH */
+  function filterCards() {
+    const q = document.getElementById('globalSearch').value.toLowerCase().trim();
+    if (!q) { showAll(); return; }
+    // Search across ALL panes
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('active'));
+    document.querySelectorAll('.lab-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show no-results if needed
+    document.querySelectorAll('.card-grid').forEach(grid => {
+      const visible = [...grid.querySelectorAll('.lab-card')].filter(c => c.style.display !== 'none');
+      let nr = grid.querySelector('.no-results');
+      if (visible.length === 0) {
+        if (!nr) { nr = document.createElement('div'); nr.className = 'no-results'; nr.innerHTML = '<span class="no-results-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>No labs match this search.'; grid.appendChild(nr); }
+        nr.style.display = '';
+      } else { if (nr) nr.style.display = 'none'; }
+    });
+  }
+
+  function showAll() {
+    document.querySelectorAll('.lab-card').forEach(c => c.style.display = '');
+    document.querySelectorAll('.no-results').forEach(n => n.style.display = 'none');
+    // re-apply only first tab active when no search
+    const active = document.querySelector('.tab-btn.active');
+    if (!active) {
+      document.getElementById('tab-az900').classList.add('active');
+      document.getElementById('pane-az900').classList.add('active');
+    }
+    // Ensure all panes hidden unless active (when not searching)
+    if (!document.getElementById('globalSearch').value) {
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        const tabId = p.id.replace('pane-', 'tab-');
+        const tabBtn = document.getElementById(tabId);
+        if (tabBtn && !tabBtn.classList.contains('active')) p.classList.remove('active');
+      });
+    }
+  }
+
+  /* THEME TOGGLE */
+  const toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+    document.getElementById('themeIcon').innerHTML = isDark
+      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+      : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  });
+
+  /* CERT BADGE → SCROLL */
+  document.querySelector('.cert-row').addEventListener('click', () => {
+    document.querySelector('.tab-nav').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ─── MARKDOWN VIEWER ─────────────────────────────────────────── */
+  // Configure marked.js
+  marked.setOptions({
+    gfm: true,
+    breaks: true,
+    highlight: function(code, lang) {
+      if (lang && hljs.getLanguage && hljs.getLanguage(lang)) {
+        try { return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value; } catch(e) {}
+      }
+      return code;
+    }
+  });
+
+  // Intercept ALL lab-card clicks → open viewer instead
+  document.addEventListener('click', function(e) {
+    const card = e.target.closest('.lab-card');
+    if (!card) return;
+    // allow ctrl/cmd+click, middle-click to open natively
+    if (e.ctrlKey || e.metaKey || e.button === 1) return;
+    e.preventDefault();
+    const href = card.getAttribute('href');
+    const title = card.querySelector('.card-title')?.textContent || 'Lab';
+    const num   = card.querySelector('.card-number')?.textContent || '';
+    openViewer(href, title, num);
+  });
+
+  function openViewer(path, title, labNum) {
+    const overlay = document.getElementById('viewerOverlay');
+    const body    = document.getElementById('viewerBody');
+    const crumb   = document.getElementById('viewerBreadcrumb');
+    const extLink = document.getElementById('viewerExtLink');
+
+    // breadcrumb
+    const parts = path.split('/');
+    crumb.innerHTML = parts.map((p, i) =>
+      i === parts.length - 1
+        ? `<span style="color:var(--text-primary);font-weight:600">${p}</span>`
+        : `${p} <span style="opacity:.4">/</span> `
+    ).join('');
+    extLink.href = path;
+
+    // show loading
+    body.innerHTML = '<div class="viewer-loading"><div class="spin"></div> Loading lab…</div>';
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    fetch(path)
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
+      .then(mdText => {
+        // strip YAML front matter (--- ... ---)
+        mdText = mdText.replace(/^---[\s\S]*?---\s*/m, '');
+        // strip HTML comments
+        mdText = mdText.replace(/<!--[\s\S]*?-->/g, '');
+        const html = marked.parse(mdText);
+        body.innerHTML = `<div class="md-body">${html}</div>`;
+        // run highlight.js on unfenced blocks
+        body.querySelectorAll('pre code:not([class])').forEach(el => {
+          try { hljs.highlightElement(el); } catch(e) {}
+        });
+        // scroll to top
+        body.scrollTop = 0;
+      })
+      .catch(err => {
+        const isFileProto = location.protocol === 'file:';
+        const hint = isFileProto
+          ? `<div style="background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--accent-orange);margin-bottom:20px;text-align:left">
+               <strong>Local file restriction</strong><br>
+               Browsers block file loading when opened via <code>file://</code>.<br>
+               To preview locally, serve with a web server:<br>
+               <code style="display:block;margin-top:8px;color:var(--accent-cyan)">python -m http.server 8080</code>
+               then open <code>http://localhost:8080</code>
+             </div>`
+          : `<div style="font-size:13px;margin-bottom:20px;color:var(--text-muted)">${err.message}</div>`;
+        body.innerHTML = `
+          <div style="padding:60px 32px;color:var(--text-muted)">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:16px;opacity:.5;display:block"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div style="font-size:17px;font-weight:700;color:var(--text-primary);margin-bottom:12px">Could not load lab file</div>
+            ${hint}
+            <a href="${path}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);font-size:13px;text-decoration:none;border:1px solid rgba(88,166,255,.3);padding:7px 14px;border-radius:6px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Open raw file in new tab
+            </a>
+          </div>`;
+      });
+  }
+
+  function closeViewer() {
+    document.getElementById('viewerOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeViewerOnBg(e) {
+    if (e.target === document.getElementById('viewerOverlay')) closeViewer();
+  }
+  // close on Escape key
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+</script>
+</body>
+</html>
