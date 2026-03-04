@@ -1417,6 +1417,36 @@
         mdText = mdText.replace(/^---[\s\S]*?---\s*/m, '');
         // strip HTML comments
         mdText = mdText.replace(/<!--[\s\S]*?-->/g, '');
+
+        // ── Resolve relative image / link paths ──────────────────────
+        // The markdown's own directory, e.g. "AZ-900-.../Instructions/Labs/"
+        const baseDir = path.substring(0, path.lastIndexOf('/') + 1);
+
+        // Resolve a relative path against the markdown's directory
+        function resolveRelative(rel) {
+          if (!rel || /^(https?:\/\/|\/|data:)/.test(rel)) return rel;
+          const stack = baseDir.split('/');
+          const parts = rel.split('/');
+          // baseDir already ends with '/', so last element is ''
+          // pop that empty slot before pushing relative parts
+          for (const p of parts) {
+            if (p === '..') { if (stack.length > 1) stack.pop(); }
+            else if (p && p !== '.') stack.push(p);
+          }
+          return stack.join('/');
+        }
+
+        // Rewrite markdown image syntax: ![alt](src) and ![alt](src "title")
+        mdText = mdText.replace(
+          /!\[([^\]]*)\]\(([^)\s"]+)(\s+"[^"]*")?\)/g,
+          (_, alt, src, title) => `![${alt}](${resolveRelative(src)}${title || ''})`
+        );
+        // Rewrite HTML <img src="..."> tags that may appear in markdown
+        mdText = mdText.replace(
+          /<img(\s[^>]*?)src="([^"]+)"/gi,
+          (_, attrs, src) => `<img${attrs}src="${resolveRelative(src)}"`
+        );
+
         const html = marked.parse(mdText);
         body.innerHTML = `<div class="md-body">${html}</div>`;
         // run highlight.js on unfenced blocks
