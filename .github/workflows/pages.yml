@@ -27,6 +27,8 @@ jobs:
 
       - name: Checkout portal repo
         uses: actions/checkout@v4
+        with:
+          submodules: false   # repos are cloned fresh below — never track as submodules
 
       # ── Clone all 5 Microsoft Learning repos ──────────────────────────
       - name: Clone AZ-900
