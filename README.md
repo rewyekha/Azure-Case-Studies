@@ -20,20 +20,10 @@ A unified learning portal by **Reyas Khan** that aggregates every hands-on lab, 
 
 ---
 
-## Features
-
-- Inline markdown lab viewer — no external redirects, reads directly inside the portal
-- Box-style tab navigation with SVG icons (no emojis)
-- Dark / Light theme toggle
-- Live search across all 76 labs simultaneously
-- Fully static — deploys to GitHub Pages via GitHub Actions
-
----
-
 ## Live Site
 
 Deployed automatically to GitHub Pages on every push to `main`.  
-URL: `https://<your-username>.github.io/<repo-name>/`
+URL: `https://reyaskhan.tech/Azure-Case-Studies/`
 
 ---
 
