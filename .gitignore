@@ -1,0 +1,14 @@
+# The 5 Microsoft Learning repos are cloned fresh by GitHub Actions at build time.
+# They must NOT be tracked in this repo to avoid submodule conflicts.
+AZ-900-Microsoft-Azure-Fundamentals/
+AZ-104-MicrosoftAzureAdministrator/
+AZ-305-DesigningMicrosoftAzureInfrastructureSolutions/
+AZ400-DesigningandImplementingMicrosoftDevOpsSolutions/
+mslearn-devops/
+
+# Build output
+_site/
+
+# Python
+__pycache__/
+*.pyc
